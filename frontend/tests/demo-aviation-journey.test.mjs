@@ -18,11 +18,13 @@ const compiled = await build({
       import DemoHub from "./src/routes/DemoHub";
       import { DemoDisclosure, Confidence, RiskBadge } from "./src/demo/DemoUI";
       import DemoIntelligence from "./src/routes/demo/DemoIntelligence";
+      import AviationContractDemonstration from "./src/routes/demo/AviationContractDemonstration";
       import { PUBLIC_DEMO_CONTRACTS } from "./src/lib/publicDemoData";
       export { DEMO_CONTRACTS, getDemoEvidence } from "./src/demo/DemoDataProvider";
       export { SYNTHETIC_INDEXATION, calculateSyntheticIndexation } from "./src/demo/indexationJourney";
       export { SYNTHETIC_AIRCRAFT_LEASE, calculateSyntheticFuelPriceAdjustment, calculateSyntheticInterestRateScenarios, calculateSyntheticFxReferenceSensitivity, calculateSyntheticFxScenarioComparisons, calculateSyntheticFxReferenceMovement, calculateSyntheticUtilisationJourney, calculateSyntheticOutcomeComparison, reassessSyntheticUtilisation, calculateSyntheticCalendarYearProjection } from "./src/demo/aviationIntelligenceJourney";
       export { PUBLIC_DEMO_CONTRACTS };
+      export { OPERION_AVIATION_DEMONSTRATION_CONTRACTS, getOperionAviationDemonstrationEvidence } from "./../shared/operionAviationDemonstrationFixtures.js";
       export function renderJourney() {
         return renderToStaticMarkup(React.createElement(StaticRouter, { location: "/demo/intelligence" },
           React.createElement(DemoDataProvider, null, React.createElement(DemoIntelligence))));
@@ -50,6 +52,10 @@ const compiled = await build({
       export function renderContracts() {
         return renderToStaticMarkup(React.createElement(StaticRouter, null,
           React.createElement(DemoDataProvider, null, React.createElement(DemoContracts))));
+      }
+      export function renderAviationContractDemonstration() {
+        return renderToStaticMarkup(React.createElement(StaticRouter, { location: "/demo/aviation-contract-intelligence" },
+          React.createElement(DemoDataProvider, null, React.createElement(AviationContractDemonstration))));
       }
       export function renderFinancialEmpty(contract) {
         return renderToStaticMarkup(React.createElement(DemoFinancialImpact, {contract}));
@@ -81,7 +87,33 @@ new Function("require", "module", "exports", "window", compiled.outputFiles[0].t
   createRequire(import.meta.url), bundledModule, bundledModule.exports,
   { location: { search: "", hash: "", href: "https://demo.example.test/demo", origin: "https://demo.example.test" }, sessionStorage: { getItem: () => null } },
 );
-const { DEMO_CONTRACTS, getDemoEvidence, PUBLIC_DEMO_CONTRACTS, SYNTHETIC_AIRCRAFT_LEASE: lease, calculateSyntheticFuelPriceAdjustment: calculateFuelAdjustment, calculateSyntheticInterestRateScenarios: calculateInterestScenarios, calculateSyntheticFxReferenceSensitivity: calculateFx, calculateSyntheticFxScenarioComparisons: calculateFxScenarios, calculateSyntheticFxReferenceMovement: calculateFxMovement, calculateSyntheticUtilisationJourney: calculate, calculateSyntheticOutcomeComparison: compareSyntheticOutcome, reassessSyntheticUtilisation: reassessSynthetic, calculateSyntheticCalendarYearProjection: calculateAnnualProjection, renderJourney, renderPublicDemo, renderEvidence, renderWorkspace, renderLabels, renderContracts, renderFinancialEmpty } = bundledModule.exports;
+const { DEMO_CONTRACTS, getDemoEvidence, PUBLIC_DEMO_CONTRACTS, OPERION_AVIATION_DEMONSTRATION_CONTRACTS, SYNTHETIC_AIRCRAFT_LEASE: lease, calculateSyntheticFuelPriceAdjustment: calculateFuelAdjustment, calculateSyntheticInterestRateScenarios: calculateInterestScenarios, calculateSyntheticFxReferenceSensitivity: calculateFx, calculateSyntheticFxScenarioComparisons: calculateFxScenarios, calculateSyntheticFxReferenceMovement: calculateFxMovement, calculateSyntheticUtilisationJourney: calculate, calculateSyntheticOutcomeComparison: compareSyntheticOutcome, reassessSyntheticUtilisation: reassessSynthetic, calculateSyntheticCalendarYearProjection: calculateAnnualProjection, renderJourney, renderPublicDemo, renderEvidence, renderWorkspace, renderLabels, renderContracts, renderFinancialEmpty, renderAviationContractDemonstration } = bundledModule.exports;
+
+test("Operion aviation demonstration uses its dedicated fixture catalog", () => {
+  assert.equal(OPERION_AVIATION_DEMONSTRATION_CONTRACTS.length, 2);
+  assert.equal(OPERION_AVIATION_DEMONSTRATION_CONTRACTS[0].id, "operion-synthetic-aircraft-lease");
+  assert.equal(OPERION_AVIATION_DEMONSTRATION_CONTRACTS[1].id, "operion-synthetic-mro");
+  assert.equal(OPERION_AVIATION_DEMONSTRATION_CONTRACTS.every((contract) => contract.synthetic === true), true);
+  assert.equal(DEMO_CONTRACTS.some((contract) => contract.id === "operion-synthetic-mro"), false);
+});
+
+test("one-command aviation demonstration presents lease and MRO findings with grounded evidence", () => {
+  const html = renderAviationContractDemonstration();
+  assert.match(html, /Aviation Contract Intelligence/);
+  assert.match(html, /SYNTHETIC ONLY/);
+  assert.match(html, /Aircraft Lease Agreement/);
+  assert.match(html, /Synthetic MRO Indexation Agreement/);
+  assert.match(html, /G-OPER/);
+  assert.match(html, /Engine ESN-TEST-100/);
+  assert.match(html, /USD 80,000/);
+  assert.match(html, /EUR 100,000/);
+  assert.match(html, /indemnifies the Airline for all losses/i);
+  assert.match(html, /Within 30 days after acceptance/);
+  assert.match(html, /Within 5 business days after redelivery/);
+  assert.match(html, /No customer upload, hosted persistence, tenant-isolation claim/i);
+  assert.match(html, /Unsupported evidence is withheld rather than substituted/i);
+  assert.doesNotMatch(html, /Source evidence withheld/);
+});
 
 test("synthetic MRO indexation connects shared formula, reviewed example, risks and all Workspace sections", () => {
   const { SYNTHETIC_INDEXATION: indexation, calculateSyntheticIndexation } = bundledModule.exports;
@@ -93,8 +125,8 @@ test("synthetic MRO indexation connects shared formula, reviewed example, risks 
   assert.equal(calculateSyntheticIndexation(330).calculation.revisedPrice, 103000);
   assert.equal(calculateSyntheticIndexation(294).calculation.revisedPrice, 100000);
   assert.equal(calculateSyntheticIndexation(NaN).calculation, null);
-  assert.equal(contract.clauses[0].text, indexation.excerpt);
-  assert.equal(contract.deadlines[0].timing, "2026-12-02");
+  assert.equal(contract.clauses.find((item) => item.id === indexation.clauseId).text, indexation.excerpt);
+  assert.equal(contract.deadlines.find((item) => item.id === "dl-mro-indexation").timing, "2026-12-02");
   assert.equal(contract.financialImpact.currentContractualExposure, null);
   assert.equal(contract.financialImpact.items[0].baseAmount, 3000);
   for (const id of result.evidenceIds) {

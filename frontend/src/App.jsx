@@ -48,6 +48,7 @@ const DemoUpload = lazy(() => import("./routes/demo/DemoUpload"));
 const DemoWorkspace = lazy(() => import("./routes/demo/DemoWorkspace"));
 const DemoLiveTracking = lazy(() => import("./routes/demo/AviationIntelligenceMap"));
 const DemoIntelligence = lazy(() => import("./routes/demo/DemoIntelligence"));
+const AviationContractDemonstration = lazy(() => import("./routes/demo/AviationContractDemonstration"));
 const DemoAdmin = lazy(() => import("./routes/demo/DemoAdmin"));
 const Matt = lazy(() => import("./routes/Matt"));
 
@@ -132,6 +133,7 @@ export default function App() {
               <Route path="admin" element={<RequirePlatformPermission permission={PLATFORM_PERMISSIONS.PLATFORM_ADMIN}><AdminCommandCentre /></RequirePlatformPermission>} />
               <Route path="admin/users" element={<RequirePlatformPermission permission={PLATFORM_PERMISSIONS.PLATFORM_ADMIN}><AdminCommandCentre section="users" /></RequirePlatformPermission>} />
               <Route path="admin/organizations" element={<RequirePlatformPermission permission={PLATFORM_PERMISSIONS.PLATFORM_ADMIN}><AdminCommandCentre section="organizations" /></RequirePlatformPermission>} />
+              <Route path="admin/contracts" element={<RequirePlatformPermission permission={PLATFORM_PERMISSIONS.PLATFORM_ADMIN}><AdminCommandCentre section="contracts" /></RequirePlatformPermission>} />
               <Route path="admin/analytics" element={<RequirePlatformPermission permission={PLATFORM_PERMISSIONS.PLATFORM_ADMIN}><AdminCommandCentre section="analytics" /></RequirePlatformPermission>} />
               <Route path="internal/commercial-intelligence" element={<RequirePlatformPermission permission={PLATFORM_PERMISSIONS.COMMERCIAL_INTELLIGENCE_READ}><CommercialIntelligenceBoundary /></RequirePlatformPermission>} />
               <Route path="internal/commercial-intelligence/companies" element={<RequirePlatformPermission permission={PLATFORM_PERMISSIONS.COMMERCIAL_INTELLIGENCE_READ}><CommercialIntelligenceBoundary page="companies" /></RequirePlatformPermission>} />
@@ -157,6 +159,7 @@ export default function App() {
               <Route path="matt" element={<Matt demo />} />
               <Route path="matt/report" element={<Matt demo reportOnly />} />
               <Route path="intelligence" element={<DemoIntelligence />} />
+              <Route path="aviation-contract-intelligence" element={<AviationContractDemonstration />} />
               <Route path=":admin" element={<DemoAdmin />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

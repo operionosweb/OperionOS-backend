@@ -164,6 +164,22 @@ test("Demo aviation coverage uses synthetic excerpts and opens their source", as
   } finally { await f.context.close(); }
 });
 
+test("operator aviation demonstration separates lease and MRO and searches grounded findings", async () => {
+  const f = await fixture({ width: 1440 });
+  try {
+    await f.page.goto(`${origin}/demo/aviation-contract-intelligence`);
+    await f.page.getByRole("heading", { name: "Aviation Contract Intelligence" }).waitFor();
+    await f.page.getByText("Synthetic lease and MRO data only", { exact: false }).waitFor();
+    await f.page.getByText("Aircraft Lease Agreement", { exact: true }).first().waitFor();
+    await f.page.getByText("Synthetic MRO Indexation Agreement", { exact: true }).waitFor();
+    await f.page.getByRole("searchbox", { name: "Search leases, MRO, dates, obligations, risks..." }).fill("liability");
+    await f.page.getByText("Liability and indemnity", { exact: true }).waitFor();
+    assert.ok(f.requests.every((request) => request.method === "GET"));
+    assert.deepEqual(f.errors, []);
+    assert.deepEqual(f.unexpected, []);
+  } finally { await f.context.close(); }
+});
+
 test("AI request requires explicit user confirmation and surfaces an unapproved provider", async () => {
   const f = await fixture({ role: "manager", aiRequest: true });
   try {
